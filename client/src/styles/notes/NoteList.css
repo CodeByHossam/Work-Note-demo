@@ -1,0 +1,8 @@
+@import './list/header.css';
+@import './list/toolbar.css';
+@import './list/grid.css';
+@import './list/pagination.css';
+
+.notes-section {
+  width: 100%;
+}
