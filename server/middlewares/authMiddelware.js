@@ -10,7 +10,13 @@ const auth = asyncHandler(async (req, res, next) => {
     throw new Error("No token, authorization denied");
   }
 
-  const decoded = jwt.verify(token, jwtSecret);//throw automatically if token is invalid
+  let decoded;
+  try {
+    decoded = jwt.verify(token, jwtSecret);
+  } catch {
+    res.status(401);
+    throw new Error("Invalid or expired token");
+  }
 
   const user = await User.findById(decoded._id).select("-password");
 

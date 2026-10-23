@@ -506,6 +506,22 @@ Render can use the same repository to create separate services.
 Repository: work-note
 Root Directory: client
 Service Type: Static Site
+Build Command: npm install && npm run build
+Publish Directory: dist
+```
+
+Add the API URL under **Environment**:
+
+```env
+VITE_API_URL=https://work-note-api.onrender.com/api
+```
+
+Add a **Rewrite** rule so React Router works on refresh:
+
+```text
+Source: /*
+Destination: /index.html
+Action: Rewrite
 ```
 
 ### Backend
@@ -514,7 +530,29 @@ Service Type: Static Site
 Repository: work-note
 Root Directory: server
 Service Type: Web Service
+Build Command: npm install
+Start Command: npm start
+Health Check Path: /api/health
 ```
+
+Add these under **Environment**:
+
+```env
+NODE_ENV=production
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=15m
+CLIENT_URLS=https://your-frontend.onrender.com
+```
+
+Notes:
+
+* Do not set `PORT` on Render; it is provided automatically.
+* `CLIENT_URLS` must match the deployed frontend origin exactly (no trailing
+  slash). Use a comma-separated list if there is more than one origin.
+* Allow Render in MongoDB Atlas under **Network Access**.
+* The deploy-time configuration is centralized in `client/src/config/env.js`
+  and `server/config/env.js`.
 
 This allows the frontend and backend to be deployed independently while remaining part of the same project repository.
 

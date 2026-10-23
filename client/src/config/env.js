@@ -9,6 +9,13 @@ const rawApiUrl = (
   .trim()
   .replace(/\/+$/, "");
 
+if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+  console.warn(
+    "VITE_API_URL is not set. The production build will call localhost. " +
+      "Add it in the Render Static Site environment.",
+  );
+}
+
 // Accept both "https://host" and "https://host/api" so the same value works
 // whether or not the /api suffix is included.
 export const API_BASE_URL = rawApiUrl.endsWith("/api")

@@ -3,7 +3,10 @@
 // variables in production. Secrets never belong in source control.
 
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+require("dotenv").config({
+  path: path.join(__dirname, "..", ".env"),
+  quiet: true,
+});
 
 const nodeEnv = process.env.NODE_ENV || "development";
 const port = Number(process.env.PORT) || 3500;

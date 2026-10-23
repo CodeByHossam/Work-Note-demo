@@ -58,6 +58,13 @@ const startServer = async () => {
     console.log(
       `Allowed CORS origins: ${corsOrigins.length ? corsOrigins.join(", ") : "none"}`,
     );
+
+    if (isProduction && corsOrigins.length === 0) {
+      console.warn(
+        "CLIENT_URLS is empty. Browser requests will be blocked by CORS. " +
+          "Add your deployed frontend URL in the Render environment.",
+      );
+    }
   });
 };
 
