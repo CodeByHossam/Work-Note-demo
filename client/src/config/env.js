@@ -3,16 +3,22 @@
 // variables in production. Only variables prefixed with VITE_ are exposed
 // to the browser, so never put secrets in this file.
 
-const rawApiUrl = (
-  import.meta.env.VITE_API_URL || "http://localhost:3500/api"
-)
+const isProductionBuild = import.meta.env.PROD;
+
+// Production fallback so a missing Render environment variable does not
+// silently point the deployed site at localhost. VITE_API_URL still wins.
+const defaultApiUrl = isProductionBuild
+  ? "https://work-note-api.onrender.com/api"
+  : "http://localhost:3500/api";
+
+const rawApiUrl = (import.meta.env.VITE_API_URL || defaultApiUrl)
   .trim()
   .replace(/\/+$/, "");
 
-if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+if (isProductionBuild && !import.meta.env.VITE_API_URL) {
   console.warn(
-    "VITE_API_URL is not set. The production build will call localhost. " +
-      "Add it in the Render Static Site environment.",
+    "VITE_API_URL is not set. Using the default Render API URL " +
+      "https://work-note-api.onrender.com/api.",
   );
 }
 

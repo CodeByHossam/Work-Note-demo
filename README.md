@@ -510,7 +510,8 @@ Build Command: npm install && npm run build
 Publish Directory: dist
 ```
 
-Add the API URL under **Environment**:
+Add the API URL under **Environment** (recommended; production builds also
+fall back to this URL if it is missing):
 
 ```env
 VITE_API_URL=https://work-note-api.onrender.com/api
@@ -550,6 +551,7 @@ Notes:
 * Do not set `PORT` on Render; it is provided automatically.
 * `CLIENT_URLS` must match the deployed frontend origin exactly (no trailing
   slash). Use a comma-separated list if there is more than one origin.
+  `https://work-note-app.onrender.com` is included as a fallback.
 * Allow Render in MongoDB Atlas under **Network Access**.
 * The deploy-time configuration is centralized in `client/src/config/env.js`
   and `server/config/env.js`.

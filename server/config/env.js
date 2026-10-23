@@ -8,7 +8,9 @@ require("dotenv").config({
   quiet: true,
 });
 
-const nodeEnv = process.env.NODE_ENV || "development";
+const isRender = process.env.RENDER === "true";
+const nodeEnv =
+  process.env.NODE_ENV || (isRender ? "production" : "development");
 const port = Number(process.env.PORT) || 3500;
 const mongoUri = process.env.MONGODB_URI;
 const jwtSecret = process.env.JWT_SECRET;
@@ -27,11 +29,16 @@ if (!jwtSecret) {
 }
 
 // CLIENT_URLS accepts a comma-separated list, e.g.
-// CLIENT_URLS=https://work-note.onrender.com,https://www.example.com
+// CLIENT_URLS=https://work-note-app.onrender.com
 const clientUrls = (process.env.CLIENT_URLS || "")
   .split(",")
   .map((url) => url.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+
+// Known deployed frontend. This is a public URL, not a secret, and acts as a
+// fallback if CLIENT_URLS is missing in Render. CLIENT_URLS can add or
+// replace origins without a code change.
+const deployedClientUrls = ["https://work-note-app.onrender.com"];
 
 // Local Vite dev/preview origins. These are never enabled in production.
 const developmentOrigins = [
@@ -41,10 +48,13 @@ const developmentOrigins = [
   "http://127.0.0.1:4173",
 ];
 
-const corsOrigins =
-  nodeEnv === "production"
-    ? clientUrls
-    : [...new Set([...clientUrls, ...developmentOrigins])];
+const corsOrigins = [
+  ...new Set([
+    ...clientUrls,
+    ...deployedClientUrls,
+    ...(nodeEnv === "production" ? [] : developmentOrigins),
+  ]),
+];
 
 module.exports = {
   nodeEnv,
