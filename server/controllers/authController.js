@@ -2,12 +2,14 @@ const asyncHandler = require("express-async-handler");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
+const { jwtSecret, jwtExpiresIn } = require("../config/env");
 
 // @des: Register a new user
-// @route: POST /api/users
+// @route: POST /api/auth/register
 // @access: Public
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, password } = req.body;
+  const email = String(req.body.email || "").trim().toLowerCase();
 
   if (!name || !email || !password) {
     res.status(400);
@@ -27,7 +29,9 @@ const register = asyncHandler(async (req, res) => {
     name,
     email,
     password,
-    role,
+    // Public registration always creates an employee. Only an admin can
+    // create other admins through POST /api/user.
+    role: "employee",
   });
 
   res.status(201).json({
@@ -40,37 +44,45 @@ const register = asyncHandler(async (req, res) => {
 });
 
 // @des: Login a user
-// @route: POST /api/users/login
+// @route: POST /api/auth/login
 // @access: Public
 const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
-  const user = await User.findOne({ email });
-  if (!user) {
-    res.status(400).json({
-      isSucess: false,
-      message: "Invalid email or password",
-    });
-  }
-  const verfiedUser = await bcrypt.compare(password, user.password);
-  if (verfiedUser) {
-    const token = jwt.sign(
-      { _id: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "15m",
-      },
-    );
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const { password } = req.body;
 
-    res.status(200).json({
-      _id: user._id,
-      name: user.name,
-      role: user.role,
-      token,
-    });
-  } else {
+  if (!email || !password) {
     res.status(400);
+    throw new Error("Email and password are required");
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    res.status(401);
     throw new Error("Invalid email or password");
   }
+
+  const verfiedUser = await bcrypt.compare(password, user.password);
+
+  if (!verfiedUser) {
+    res.status(401);
+    throw new Error("Invalid email or password");
+  }
+
+  const token = jwt.sign(
+    { _id: user._id, role: user.role },
+    jwtSecret,
+    {
+      expiresIn: jwtExpiresIn,
+    },
+  );
+
+  res.status(200).json({
+    _id: user._id,
+    name: user.name,
+    role: user.role,
+    token,
+  });
 });
 
 module.exports = { login, register };

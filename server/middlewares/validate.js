@@ -70,7 +70,7 @@ const updateUserSchema = Joi.object({
   name: Joi.string().min(3),
   email: Joi.string().email(),
   password: Joi.string().min(6),
-  role: Joi.string().valid("admin", "user"),
+  role: Joi.string().valid("admin", "employee"),
 })
 const validateUpdateUser = (req, res, next) => {
   const { error } = updateUserSchema.validate(req.body);

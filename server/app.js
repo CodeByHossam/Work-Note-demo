@@ -1,11 +1,9 @@
 const express = require("express");
 const app = express();
-const PORT = process.env.PORT || 3500;
-const dotenv = require("dotenv");
+const { port, isProduction, corsOrigins } = require("./config/env");
 const cors = require("cors");
-const corsOptions=require('./config/corsOptions')
+const corsOptions = require("./config/corsOptions");
 const connectDB = require("./config/db");
-dotenv.config();
 //middlewares imports
 const errorHandler = require("./middlewares/errorHandler");
 const notFoundHandler = require("./middlewares/notFoundHandler");
@@ -27,6 +25,16 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/api/user", userRoutes);
 app.use("/api/note", noteRoutes);
 app.use("/api/auth", authRoutes);
+
+// health check for Render
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    isSuccess: true,
+    status: "ok",
+    environment: isProduction ? "production" : "development",
+  });
+});
+
 // test route
 app.get("/api/test", (req, res) => {
   const error = new Error("This is a test error");
@@ -45,8 +53,11 @@ app.use(errorHandler);
 const startServer = async () => {
   await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+    console.log(
+      `Allowed CORS origins: ${corsOrigins.length ? corsOrigins.join(", ") : "none"}`,
+    );
   });
 };
 

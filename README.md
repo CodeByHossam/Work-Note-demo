@@ -311,24 +311,54 @@ npm install
 
 ## Environment Variables
 
-Environment variables must not be committed to Git.
+Environment variables must not be committed to Git. Copy the example files for
+local development:
 
-The backend may require variables similar to:
+```bash
+cp client/.env.example client/.env
+cp server/.env.example server/.env
+```
+
+### Frontend (`client/.env` or Render Static Site → Environment)
 
 ```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret
+# Production (Render Web Service)
+VITE_API_URL=https://work-note-api.onrender.com/api
+
+# Local development (keep commented unless running the backend locally)
+# VITE_API_URL=http://localhost:3500/api
+```
+
+Only `VITE_*` variables are exposed to the browser. Never put secrets here.
+
+### Backend (`server/.env` or Render Web Service → Environment)
+
+```env
+PORT=3500
 NODE_ENV=development
+
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=15m
+
+# Comma-separated deployed frontend origins. Localhost is added
+# automatically when NODE_ENV is not production.
+# CLIENT_URLS=https://your-frontend.onrender.com
+CLIENT_URLS=
 ```
 
-The frontend may require variables such as:
+For Render production values:
 
-```env
-VITE_API_URL=http://localhost:5000
-```
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | Your MongoDB Atlas connection string |
+| `JWT_SECRET` | A long random secret (different from local) |
+| `JWT_EXPIRES_IN` | `15m` (or your preferred lifetime) |
+| `CLIENT_URLS` | Your deployed frontend origin, e.g. `https://your-frontend.onrender.com` |
 
-The actual variables used by the project should be documented here as development continues.
+Do not set `PORT` on Render; Render provides it automatically. Also allow
+Render's outgoing connections in MongoDB Atlas (Network Access).
 
 ### Important
 

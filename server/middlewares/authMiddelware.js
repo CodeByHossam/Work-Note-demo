@@ -1,6 +1,7 @@
 const asyncHandler = require("express-async-handler");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { jwtSecret } = require("../config/env");
 
 const auth = asyncHandler(async (req, res, next) => {
   const token = req.header("Authorization")?.split(" ")[1];
@@ -9,7 +10,7 @@ const auth = asyncHandler(async (req, res, next) => {
     throw new Error("No token, authorization denied");
   }
 
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);//throw automatically if token is invalid
+  const decoded = jwt.verify(token, jwtSecret);//throw automatically if token is invalid
 
   const user = await User.findById(decoded._id).select("-password");
 

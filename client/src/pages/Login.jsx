@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 
-import "../styles/Login.css";
+import "../styles/login.css";
 
 export default function Login() {
   const userRef = useRef();
@@ -46,10 +46,11 @@ export default function Login() {
       // 3. Navigate
       navigate("/");
     } catch (err) {
-      setErrorMessage(err.data.message);
-      console.log(err);
-
-      alert("Invalid credentials");
+      setErrorMessage(
+        err?.data?.message ||
+          err?.error ||
+          "Invalid credentials. Please try again.",
+      );
 
       setEmail("");
       setPassword("");
@@ -64,18 +65,22 @@ export default function Login() {
          {errMessage}
         </p>
         <input
-          type="text"
+          type="email"
           placeholder="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           ref={userRef}
+          required
         />
 
         <input
           type="password"
           placeholder="password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => {setPassword(e.target.value)}}
+          required
         />
 
         <button type="submit" disabled={isLoading}>

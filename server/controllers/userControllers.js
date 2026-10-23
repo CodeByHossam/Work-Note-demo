@@ -25,7 +25,7 @@ const getUsersDropdown = asyncHandler(async (req, res) => {
 
 // get single user
 const getSingleUser = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id);
+  const user = await User.findById(req.params.id).select("-password");
 
   if (!user) {
     return res.status(404).json({
@@ -59,9 +59,12 @@ const createUser = asyncHandler(async (req, res) => {
     role,
   });
 
+  const userResponse = newUser.toObject();
+  delete userResponse.password;
+
   res.status(201).json({
     isSuccess: true,
-    data: newUser,
+    data: userResponse,
     message: "User created successfully",
   });
 });
@@ -79,21 +82,17 @@ const updateUser = asyncHandler(async (req, res) => {
 
   const { name, email, password, role } = req.body;
 
-  const updatedUserData = {
-    name: name ?? existingUser.name,
-    email: email ?? existingUser.email,
-    password: password ?? existingUser.password,
-    role: role ?? existingUser.role,
-  };
+  if (name !== undefined) existingUser.name = name;
+  if (email !== undefined) existingUser.email = email;
+  if (role !== undefined) existingUser.role = role;
+  // Assigning the plain password here lets the model's pre("save") hook hash
+  // it. findByIdAndUpdate would bypass that hook and store it in plain text.
+  if (password !== undefined) existingUser.password = password;
 
-  const updatedUser = await User.findByIdAndUpdate(
-    req.params.id,
-    updatedUserData,
-    {
-      returnDocument: "after",
-      runValidators: true,
-    },
-  );
+  await existingUser.save();
+
+  const updatedUser = existingUser.toObject();
+  delete updatedUser.password;
 
   res.status(200).json({
     isSuccess: true,
