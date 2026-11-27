@@ -1,33 +1,46 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Save, X } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import '../../../styles/notes/NoteForm.css'
 
-import {
-  useCreateNoteMutation,
-  useUpdateNoteMutation,
-  useGetNoteQuery,
-} from '../noteApi'
-import { useGetUserDropdownQuery } from '../../users/userApi'
+import { storage } from '../../../services/storage'
+import { useToast } from '../../../context/ToastContext'
 
 export default function NoteForm() {
   const { id } = useParams()
   const isEditing = Boolean(id)
+  const [note, setNote] = useState(null)
+  const [users, setUsers] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
 
-  const {
-    data: noteData,
-    isLoading: isNoteLoading,
-  } = useGetNoteQuery(id, { skip: !isEditing })
+  useEffect(() => {
+    let active = true
 
-  const {
-    data: userData,
-    isLoading: isUsersLoading,
-  } = useGetUserDropdownQuery()
+    Promise.resolve()
+      .then(() => {
+        if (active) setIsLoading(true)
+        return Promise.all([
+          isEditing ? storage.getNote(id) : Promise.resolve(null),
+          storage.getUserDropdown(),
+        ])
+      })
+      .then(([noteResponse, userResponse]) => {
+        if (!active) return
+        setNote(noteResponse?.data || null)
+        setUsers(userResponse.data || [])
+      })
+      .catch((err) => {
+        if (active) setLoadError(err?.data?.message || 'Failed to load the task.')
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
 
-  const note = noteData?.data
-  const users = userData?.data || []
+    return () => { active = false }
+  }, [id, isEditing])
 
-  if (isNoteLoading || isUsersLoading) {
+  if (isLoading) {
     return (
       <form className="note-form">
         <p>Loading...</p>
@@ -35,9 +48,17 @@ export default function NoteForm() {
     )
   }
 
+  if (loadError) {
+    return (
+      <form className="note-form">
+        <p className="form-error">{loadError}</p>
+      </form>
+    )
+  }
+
   return (
     <NoteFormFields
-      key={isEditing ? note._id : 'new'}
+      key={isEditing ? (note?._id || id) : 'new'}
       initialNote={note}
       users={users}
       isEditing={isEditing}
@@ -47,44 +68,47 @@ export default function NoteForm() {
 
 function NoteFormFields({ initialNote, users, isEditing }) {
   const navigate = useNavigate()
-
-  const [createNote, { isLoading: isCreating }] = useCreateNoteMutation()
-  const [updateNote, { isLoading: isUpdating }] = useUpdateNoteMutation()
+  const { showToast } = useToast()
 
   const [title, setTitle] = useState(initialNote?.title || '')
   const [description, setDescription] = useState(initialNote?.description || '')
   const [assignedTo, setAssignedTo] = useState(initialNote?.assignedTo?._id || '')
   const [state, setState] = useState(initialNote?.state || 'pending')
   const [error, setError] = useState(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError(null)
 
+    if (!title.trim()) {
+      setError('Task title is required.')
+      return
+    }
+    if (!description.trim()) {
+      setError('Description is required.')
+      return
+    }
     if (!assignedTo) {
       setError('Please assign the task to an employee.')
       return
     }
 
+    setIsSaving(true)
     try {
       if (isEditing) {
-        await updateNote({
-          id: initialNote._id,
-          title,
-          description,
-          assignedTo,
-          state,
-        }).unwrap()
+        await storage.updateNote(initialNote._id, { title, description, assignedTo, state })
+        showToast('Task updated.')
       } else {
-        await createNote({
-          title,
-          description,
-          assignedTo,
-        }).unwrap()
+        await storage.saveNote({ title, description, assignedTo })
+        showToast('Task created.')
       }
 
       navigate('/notes')
     } catch (err) {
       setError(err?.data?.message || 'Failed to save the task.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -180,10 +204,10 @@ function NoteFormFields({ initialNote, users, isEditing }) {
         <button
           type="submit"
           className="save-btn"
-          disabled={isCreating || isUpdating}
+          disabled={isSaving}
         >
           <Save size={18} />
-          {isCreating || isUpdating
+          {isSaving
             ? 'Saving...'
             : isEditing
               ? 'Update Task'

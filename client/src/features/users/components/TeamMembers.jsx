@@ -1,102 +1,74 @@
-import { useState } from 'react'
-import { Database, Users, UserPlus, X, ShieldCheck, User, Mail } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { UserPlus, X, ShieldCheck, User, Mail } from 'lucide-react'
 import { formatDate } from '../../../utils/formatDate'
 import { getInitials } from '../../../utils/getInitials'
 import { filterByQuery } from '../../../utils/filters'
-import mockUsers from '../../../mock/users'
-import { useGetAllUsersQuery } from '../userApi'
+import { storage } from '../../../services/storage'
+import { useToast } from '../../../context/ToastContext'
 
 export default function TeamMembers() {
-  const [users, setUsers] = useState(mockUsers)
+  const [users, setUsers] = useState([])
   const [query, setQuery] = useState('')
   const [showAddForm, setShowAddForm] = useState(false)
-  const [loadServerUsers, setLoadServerUsers] = useState(false)
-  const [newUser, setNewUser] = useState({
-    name: '',
-    email: '',
-    role: 'employee',
-  })
+  const [isUsersLoading, setIsUsersLoading] = useState(true)
+  const [usersError, setUsersError] = useState(null)
+  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'employee' })
+  const { showToast } = useToast()
 
-  const {
-    data: serverUsersData,
-    isLoading: isUsersLoading,
-    error: usersError,
-  } = useGetAllUsersQuery(undefined, { skip: !loadServerUsers })
+  useEffect(() => {
+    let active = true
 
-  const serverUsers = serverUsersData?.data || []
-  const showingServer = loadServerUsers
+    storage.getUsers()
+      .then((response) => { if (active) setUsers(response.data || []) })
+      .catch((err) => {
+        if (active) setUsersError(err?.data?.message || 'Failed to load users')
+      })
+      .finally(() => { if (active) setIsUsersLoading(false) })
+
+    return () => { active = false }
+  }, [])
+
   const filtered = filterByQuery(users, query, ['name', 'email'])
 
-  const handleAddUser = (e) => {
+  const handleAddUser = async (e) => {
     e.preventDefault()
 
-    const added = {
-      _id: `u${Date.now()}`,
-      ...newUser,
-      joined: new Date().toISOString().slice(0, 10),
+    try {
+      const response = await storage.saveUser(newUser)
+      setUsers((current) => [...current, response.data])
+      setNewUser({ name: '', email: '', role: 'employee' })
+      setShowAddForm(false)
+      showToast('Team member added and saved in this browser.')
+    } catch (err) {
+      showToast(err?.data?.message || 'Failed to add user.', 'error')
     }
-
-    setUsers([...users, added])
-    setNewUser({ name: '', email: '', role: 'employee' })
-    setShowAddForm(false)
   }
-
-  const toggleSource = () => setLoadServerUsers(!loadServerUsers)
 
   return (
     <section className="users-section">
       <div className="section-head">
         <div>
           <h2>Team Members</h2>
-          <p>
-            {showingServer
-              ? `${serverUsers.length} users on the server`
-              : `${users.length} users in the workspace`}
-          </p>
+          <p>{users.length} users saved in this browser</p>
         </div>
 
         <div className="section-actions">
-          <button type="button" className="ghost-btn" onClick={toggleSource}>
-            {showingServer ? <Users size={18} /> : <Database size={18} />}
-            {showingServer ? 'Show Mock Data' : 'Show All Users'}
+          <button
+            type="button"
+            className="add-user-btn"
+            onClick={() => setShowAddForm(!showAddForm)}
+          >
+            {showAddForm ? <X size={18} /> : <UserPlus size={18} />}
+            {showAddForm ? 'Cancel' : 'Add User'}
           </button>
-
-          {!showingServer && (
-            <button
-              type="button"
-              className="add-user-btn"
-              onClick={() => setShowAddForm(!showAddForm)}
-            >
-              {showAddForm ? <X size={18} /> : <UserPlus size={18} />}
-              {showAddForm ? 'Cancel' : 'Add User'}
-            </button>
-          )}
         </div>
       </div>
 
-      {showingServer && isUsersLoading && (
-        <div className="users-empty">Loading users...</div>
-      )}
+      {isUsersLoading && <div className="users-empty">Loading users...</div>}
 
-      {showingServer && usersError && (
-        <div className="users-empty users-error">
-          {usersError?.data?.message || usersError?.message || 'Failed to load users'}
-        </div>
-      )}
+      {usersError && <div className="users-empty users-error">{usersError}</div>}
 
-      {showingServer && !isUsersLoading && !usersError && (
-        <div className="users-list">
-          {serverUsers.length > 0 ? (
-            serverUsers.map((user) => (
-              <UserRow key={user._id} name={user.name} email={user.email} role={user.role} joined={user.createdAt} />
-            ))
-          ) : (
-            <div className="users-empty">No users found on the server</div>
-          )}
-        </div>
-      )}
-
-      {!showingServer && (
+      {!isUsersLoading && !usersError && (
         <>
           {showAddForm && (
             <form className="add-user-form" onSubmit={handleAddUser}>
@@ -157,7 +129,13 @@ export default function TeamMembers() {
           <div className="users-list">
             {filtered.length > 0 ? (
               filtered.map((user) => (
-                <UserRow key={user._id} name={user.name} email={user.email} role={user.role} joined={user.joined} />
+                <UserRow
+                  key={user._id}
+                  name={user.name}
+                  email={user.email}
+                  role={user.role}
+                  joined={user.createdAt}
+                />
               ))
             ) : (
               <div className="users-empty">No users match your search</div>

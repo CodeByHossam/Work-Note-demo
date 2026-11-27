@@ -1,7 +1,8 @@
 {
-  "name": "reduxapi",
+  "name": "work-note-demo",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Standalone frontend demo of Work Note — no backend required, data persists in localStorage.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,11 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@reduxjs/toolkit": "^2.12.0",
     "lucide-react": "^1.35.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-redux": "^9.3.0",
     "react-router-dom": "^7.18.3"
   },
   "devDependencies": {

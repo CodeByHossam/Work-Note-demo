@@ -1,0 +1,241 @@
+{
+  "admin": {
+    "_id": "u-admin",
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "role": "admin",
+    "avatar": "/avatar.png",
+    "token": "demo-admin-session"
+  },
+  "users": [
+    {
+      "_id": "u-admin",
+      "name": "Admin User",
+      "email": "admin@example.com",
+      "password": "Admin123",
+      "role": "admin",
+      "avatar": "/avatar.png",
+      "createdAt": "2025-01-10T09:30:00.000Z"
+    },
+    {
+      "_id": "u-ahmed",
+      "name": "Ahmed Ali",
+      "email": "ahmed@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-01-18T10:15:00.000Z"
+    },
+    {
+      "_id": "u-mohamed",
+      "name": "Mohamed Hassan",
+      "email": "mohamed@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-02-04T11:45:00.000Z"
+    },
+    {
+      "_id": "u-sara",
+      "name": "Sara Ahmed",
+      "email": "sara@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-02-20T13:05:00.000Z"
+    },
+    {
+      "_id": "u-omar",
+      "name": "Omar Khaled",
+      "email": "omar@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-03-12T09:20:00.000Z"
+    },
+    {
+      "_id": "u-laila",
+      "name": "Laila Ibrahim",
+      "email": "laila@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-04-08T15:40:00.000Z"
+    },
+    {
+      "_id": "u-youssef",
+      "name": "Youssef Adel",
+      "email": "youssef@example.com",
+      "password": "User123",
+      "role": "employee",
+      "createdAt": "2025-05-22T08:15:00.000Z"
+    },
+    {
+      "_id": "u-mariam",
+      "name": "Mariam Nour",
+      "email": "mariam@example.com",
+      "password": "User123",
+      "role": "admin",
+      "createdAt": "2025-06-30T13:40:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "_id": "n-12",
+      "title": "Prepare quarterly project report",
+      "description": "Collect progress from every workstream and prepare the quarterly report for management.",
+      "state": "started",
+      "completed": false,
+      "creator": "u-admin",
+      "assignedTo": "u-sara",
+      "createdAt": "2026-11-20T10:15:00.000Z",
+      "updatedAt": "2026-11-22T09:40:00.000Z"
+    },
+    {
+      "_id": "n-11",
+      "title": "Review technical drawings",
+      "description": "Review the latest technical drawings from the engineering team and share consolidated feedback.",
+      "state": "pending",
+      "completed": false,
+      "creator": "u-mohamed",
+      "assignedTo": "u-ahmed",
+      "createdAt": "2026-11-18T14:20:00.000Z",
+      "updatedAt": "2026-11-18T14:20:00.000Z"
+    },
+    {
+      "_id": "n-10",
+      "title": "Update project documentation",
+      "description": "Update all project documentation with the latest revisions and publish to the team wiki.",
+      "state": "completed",
+      "completed": true,
+      "creator": "u-sara",
+      "assignedTo": "u-omar",
+      "createdAt": "2026-11-15T11:05:00.000Z",
+      "updatedAt": "2026-11-17T16:30:00.000Z"
+    },
+    {
+      "_id": "n-9",
+      "title": "Plan client onboarding checklist",
+      "description": "Draft a repeatable onboarding checklist for new clients, including accounts and kickoff steps.",
+      "state": "started",
+      "completed": false,
+      "creator": "u-admin",
+      "assignedTo": "u-laila",
+      "createdAt": "2026-11-12T08:45:00.000Z",
+      "updatedAt": "2026-11-14T12:10:00.000Z"
+    },
+    {
+      "_id": "n-8",
+      "title": "Fix login validation messages",
+      "description": "Show inline validation errors for empty fields and invalid email format on the login form.",
+      "state": "pending",
+      "completed": false,
+      "creator": "u-mariam",
+      "assignedTo": "u-youssef",
+      "createdAt": "2026-11-09T15:30:00.000Z",
+      "updatedAt": "2026-11-09T15:30:00.000Z"
+    },
+    {
+      "_id": "n-7",
+      "title": "Design new landing page",
+      "description": "Create a modern landing page concept with a hero section, features grid, and clear call to action.",
+      "state": "completed",
+      "completed": true,
+      "creator": "u-admin",
+      "assignedTo": "u-mariam",
+      "createdAt": "2026-11-05T09:00:00.000Z",
+      "updatedAt": "2026-11-08T17:25:00.000Z"
+    },
+    {
+      "_id": "n-6",
+      "title": "Optimize notes list pagination",
+      "description": "Review the paginated notes list and tune the query so larger workspaces stay responsive.",
+      "state": "pending",
+      "completed": false,
+      "creator": "u-mohamed",
+      "assignedTo": "u-sara",
+      "createdAt": "2026-10-30T13:15:00.000Z",
+      "updatedAt": "2026-10-30T13:15:00.000Z"
+    },
+    {
+      "_id": "n-5",
+      "title": "Prepare meeting agenda",
+      "description": "Prepare the agenda and supporting material for the weekly project status meeting.",
+      "state": "completed",
+      "completed": true,
+      "creator": "u-ahmed",
+      "assignedTo": "u-laila",
+      "createdAt": "2026-10-25T10:40:00.000Z",
+      "updatedAt": "2026-10-27T11:00:00.000Z"
+    },
+    {
+      "_id": "n-4",
+      "title": "Check pending tasks",
+      "description": "Review all pending work notes, confirm owners, and update their status where needed.",
+      "state": "started",
+      "completed": false,
+      "creator": "u-admin",
+      "assignedTo": "u-ahmed",
+      "createdAt": "2026-10-21T16:10:00.000Z",
+      "updatedAt": "2026-10-23T09:35:00.000Z"
+    },
+    {
+      "_id": "n-3",
+      "title": "Write API documentation",
+      "description": "Document endpoints with request examples, response shapes, and error codes for the team.",
+      "state": "completed",
+      "completed": true,
+      "creator": "u-mariam",
+      "assignedTo": "u-omar",
+      "createdAt": "2026-10-16T08:55:00.000Z",
+      "updatedAt": "2026-10-19T14:05:00.000Z"
+    },
+    {
+      "_id": "n-2",
+      "title": "Implement dark mode",
+      "description": "Prototype a theme toggle and persist the selected theme across browser refreshes.",
+      "state": "pending",
+      "completed": false,
+      "creator": "u-admin",
+      "assignedTo": "u-youssef",
+      "createdAt": "2026-10-11T12:20:00.000Z",
+      "updatedAt": "2026-10-11T12:20:00.000Z"
+    },
+    {
+      "_id": "n-1",
+      "title": "Set up continuous integration",
+      "description": "Configure automated linting, formatting checks, and tests to run on every pull request.",
+      "state": "completed",
+      "completed": true,
+      "creator": "u-admin",
+      "assignedTo": "u-mohamed",
+      "createdAt": "2026-10-03T09:30:00.000Z",
+      "updatedAt": "2026-10-06T10:45:00.000Z"
+    }
+  ],
+  "recentTasks": [
+    {
+      "_id": "rt-1",
+      "title": "Prepare monthly report",
+      "description": "Compile the sales data and summarize the progress.",
+      "state": "started",
+      "assignedTo": { "name": "Ahmed Ali" }
+    },
+    {
+      "_id": "rt-2",
+      "title": "Review technical drawings",
+      "description": "Check the latest drawings and submit feedback.",
+      "state": "pending",
+      "assignedTo": { "name": "Sara Ahmed" }
+    },
+    {
+      "_id": "rt-3",
+      "title": "Update project documentation",
+      "description": "Keep docs in sync with the latest changes.",
+      "state": "completed",
+      "assignedTo": { "name": "Mohamed Hassan" }
+    },
+    {
+      "_id": "rt-4",
+      "title": "Client follow-up call",
+      "description": "Schedule the follow-up meeting with the client.",
+      "state": "started",
+      "assignedTo": { "name": "Laila Ibrahim" }
+    }
+  ]
+}

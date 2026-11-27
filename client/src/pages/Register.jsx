@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../store/authSlice";
-import { useLoginMutation, useRegisterMutation } from "../store/authApi";
+
 import "../styles/login.css";
+import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -11,10 +10,9 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const [registerUser, { isLoading }] = useRegisterMutation();
-  const [loginUser] = useLoginMutation();
-  const dispatch = useDispatch();
+  const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -26,34 +24,19 @@ export default function Register() {
       return;
     }
 
-    const credentials = {
-      name: name.trim(),
-      email: email.trim(),
-      password,
-    };
+    setIsLoading(true);
 
     try {
-      await registerUser(credentials).unwrap();
-
-      // Log the new user in straight away so they do not have to type the
-      // credentials twice. If login fails, fall back to the login page.
-      try {
-        const session = await loginUser({
-          email: credentials.email,
-          password: credentials.password,
-        }).unwrap();
-
-        dispatch(login(session));
-        navigate("/");
-      } catch {
-        navigate("/login");
-      }
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      navigate("/");
     } catch (err) {
-      setErrorMessage(
-        err?.data?.message ||
-          err?.error ||
-          "Unable to create your account. Please try again.",
-      );
+      setErrorMessage(err?.data?.message || "Unable to create your account. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -109,6 +92,8 @@ export default function Register() {
         <button type="submit" disabled={isLoading}>
           {isLoading ? "Creating account..." : "Create account"}
         </button>
+
+        <p className="demo-hint">New accounts are stored only in this browser.</p>
 
         <Link className="login-register" to="/login">
           Already have an account? Login

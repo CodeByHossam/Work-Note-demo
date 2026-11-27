@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import {
   ClipboardList,
   CheckCircle2,
@@ -13,21 +13,46 @@ import {
 } from 'lucide-react'
 
 import '../styles/home.css'
-import mockRecentTasks from '../mock/recentTasks'
 import TeamMembers from '../features/users/components/TeamMembers'
 import { STATE_LABELS, STATE_CLASSES } from '../utils/noteState'
+import { storage } from '../services/storage'
+import { useAuth } from '../context/AuthContext'
 
 export default function Home() {
-  const { name, role, token } = useSelector((state) => state.auth)
-  const isLoggedIn = Boolean(token)
-  const isAdmin = role === 'admin'
+  const { name, isLoggedIn, isAdmin } = useAuth()
 
-  const stats = [
-    { label: 'Total Tasks', value: 42, icon: ClipboardList, tone: 'blue' },
-    { label: 'Completed', value: 18, icon: CheckCircle2, tone: 'green' },
-    { label: 'In Progress', value: 15, icon: Loader, tone: 'amber' },
-    { label: 'Team Members', value: 8, icon: Users, tone: 'purple' },
-  ]
+  const [recentTasks, setRecentTasks] = useState([])
+  const [stats, setStats] = useState([
+    { label: 'Total Tasks', value: 0, icon: ClipboardList, tone: 'blue' },
+    { label: 'Completed', value: 0, icon: CheckCircle2, tone: 'green' },
+    { label: 'In Progress', value: 0, icon: Loader, tone: 'amber' },
+    { label: 'Team Members', value: 0, icon: Users, tone: 'purple' },
+  ])
+
+  useEffect(() => {
+    let active = true
+
+    Promise.all([
+      storage.getNotes({ limit: 1000 }),
+      storage.getUsers(),
+      storage.getRecentTasks(),
+    ])
+      .then(([notes, users, recent]) => {
+        if (!active) return
+
+        const items = notes.data || []
+        setStats([
+          { label: 'Total Tasks', value: notes.total, icon: ClipboardList, tone: 'blue' },
+          { label: 'Completed', value: items.filter((item) => item.state === 'completed').length, icon: CheckCircle2, tone: 'green' },
+          { label: 'In Progress', value: items.filter((item) => item.state === 'started').length, icon: Loader, tone: 'amber' },
+          { label: 'Team Members', value: users.data.length, icon: Users, tone: 'purple' },
+        ])
+        setRecentTasks(recent.data || [])
+      })
+      .catch((error) => console.error('Failed to load dashboard data:', error))
+
+    return () => { active = false }
+  }, [])
 
   return (
     <div className="home-page">
@@ -95,7 +120,7 @@ export default function Home() {
       {/* Admin only: users management */}
       {isAdmin && <TeamMembers />}
 
-      {/* Recent tasks (mock data) */}
+      {/* Recent tasks */}
       <section className="recent-section">
         <div className="section-head">
           <h2>Recent Tasks</h2>
@@ -106,7 +131,7 @@ export default function Home() {
         </div>
 
         <div className="recent-list">
-          {mockRecentTasks.map((task) => (
+          {recentTasks.map((task) => (
             <div className="recent-item" key={task._id}>
               <div className="recent-body">
                 <div className="recent-title">
@@ -121,7 +146,7 @@ export default function Home() {
               <div className="recent-meta">
                 <span>
                   <User size={14} />
-                  {task.assignedTo.name}
+                  {task.assignedTo?.name}
                 </span>
                 <span>
                   <CalendarDays size={14} />
